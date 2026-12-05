@@ -1,0 +1,47 @@
+name: Validate WebCraft skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Verify package archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          package = Path("webcraft (1).skill")
+          if not package.is_file():
+              raise SystemExit(f"Missing package: {package}")
+          with ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive member: {bad}")
+              names = archive.namelist()
+              if "webcraft/SKILL.md" not in names:
+                  raise SystemExit("webcraft/SKILL.md is missing from package")
+          print(f"Archive integrity passed: {len(names)} entries")
+          PY
+
+      - name: Extract package
+        run: unzip -q "webcraft (1).skill" -d .validation
+
+      - name: Run structural package validator
+        run: python .validation/webcraft/scripts/package_check.py .validation/webcraft
