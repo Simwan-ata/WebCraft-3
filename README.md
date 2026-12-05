@@ -1,100 +1,120 @@
-<div align="center">
+![WebCraft Professional — Design with Intent. Engineer with Evidence.](assets/webcraft-banner.svg)
 
-<img src="assets/webcraft-banner.svg" alt="WebCraft Professional 3.7.2" width="100%">
+<p align="center">
+  <strong>A professional AI skill for product strategy, UX, visual design and web engineering.</strong><br>
+  From product vision to thoughtful, functional web experiences.
+</p>
 
-[![Version](https://img.shields.io/badge/version-3.7.2-2E8B75?style=flat-square)](https://github.com/Simwan-ata/WebCraft-3)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748b.svg?style=flat-square)](LICENSE)
-[![Package validation](https://github.com/Simwan-ata/WebCraft-3/actions/workflows/validate-skill.yml/badge.svg)](https://github.com/Simwan-ata/WebCraft-3/actions/workflows/validate-skill.yml)
+<p align="center">
+  <a href="https://github.com/Simwan-ata/WebCraft-3/actions/workflows/validate-skill.yml"><img alt="Package validation" src="https://img.shields.io/github/actions/workflow/status/Simwan-ata/WebCraft-3/validate-skill.yml?branch=main&style=flat-square&label=package%20validation"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2D6A62?style=flat-square"></a>
+  <a href="https://github.com/Simwan-ata/WebCraft-3/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Simwan-ata/WebCraft-3?style=flat-square&logo=github&label=stars"></a>
+  <a href="https://github.com/Simwan-ata/WebCraft-3/network/members"><img alt="GitHub forks" src="https://img.shields.io/github/forks/Simwan-ata/WebCraft-3?style=flat-square&label=forks"></a>
+  <a href="https://github.com/Simwan-ata/WebCraft-3/issues"><img alt="Issues" src="https://img.shields.io/github/issues/Simwan-ata/WebCraft-3?style=flat-square"></a>
+  <a href="https://github.com/Simwan-ata/WebCraft-3"><img alt="Version 3.7.2" src="https://img.shields.io/badge/version-3.7.2-2D6A62?style=flat-square"></a>
+</p>
 
-**A multidisciplinary web product design and engineering skill.**
-
-[فارسی](#معرفی) · [English](#webcraft-professional) · [Support](mailto:alireza.taranejoo@gmail.com)
-
-</div>
+<p align="center">
+  <a href="webcraft/SKILL.md"><strong>Explore the skill</strong></a> ·
+  <a href="docs/RELEASE-NOTES.md"><strong>Release notes</strong></a> ·
+  <a href="CONTRIBUTING.md"><strong>Contribute</strong></a> ·
+  <a href="mailto:alireza.taranejoo@gmail.com"><strong>Contact</strong></a>
+</p>
 
 ---
 
-## معرفی
+## The idea
 
-**WebCraft Professional 3.7.2** یک اسکیل تخصصی برای طراحی، معماری، پیاده‌سازی، ارزیابی و بهبود محصولات وب است. این اسکیل فرایند کامل تولید محصول وب را پوشش می‌دهد؛ از شناخت مسئله و معماری اطلاعات تا طراحی تجربه و رابط کاربری، معماری فنی، توسعه، دسترس‌پذیری، امنیت، سئو، آزمون و تحویل.
+Most AI-assisted web workflows make it easy to produce a page. WebCraft focuses on the harder work: understanding the product, making deliberate design decisions, engineering real behaviour, and being precise about what has—and has not—been verified.
 
-هدف فقط تولید رابط کاربری زیبا نیست؛ کنترل‌ها باید رفتار واقعی داشته باشند و ادعاهای مربوط به اجرا و آزمون باید با شواهد پشتیبانی شوند.
+**WebCraft brings multiple professional disciplines into one modular, adaptive skill for AI assistants.**
 
-### قابلیت‌ها
+It supports the lifecycle from discovery and research through information architecture, creative direction, design systems, frontend/backend architecture, implementation guidance, testing and quality review.
 
-- راهبری چرخهٔ کامل طراحی و توسعهٔ محصول وب
-- طراحی UX، معماری اطلاعات، وایرفریم و سیستم طراحی
-- پیاده‌سازی فرانت‌اند و بک‌اند با انتخاب فناوری متناسب با محدودیت‌ها
-- پشتیبانی معماری‌شده از فارسی، RTL، متن دوزبانه، تاریخ جلالی و ریال/تومان
-- توجه به دسترس‌پذیری، امنیت، حریم خصوصی، عملکرد و SEO
-- بررسی پروژه‌های موجود و محافظت از رفتارهای فعلی هنگام تغییر
-- ابزارهای اسکریپتی برای بررسی ساختار بسته، RTL، دسترس‌پذیری ایستا و کنترل‌های بی‌عمل
-- پروتکل شفافیت برای تفکیک موارد تأییدشده، مشاهده‌شده، فرض‌شده و تأییدنشده
+> **Not a hosted website builder.** WebCraft is an installable skill and instruction framework. It does not independently host websites, execute browser automation, or guarantee that every assistant environment can perform every integration.
 
-### دریافت نسخه
+## What makes it different
 
-**[دانلود WebCraft Professional 3.7.2 (.skill)](webcraft%20%281%29.skill)**
+| Principle | What it means in practice |
+|---|---|
+| **Product before pixels** | Understand users, tasks, constraints and outcomes before choosing a visual style. |
+| **Human-directed design** | Create context-specific visual systems rather than defaulting to repetitive AI aesthetics. |
+| **Engineering before simulation** | A visible control is not considered a feature until its behaviour is implemented and tested. |
+| **Evidence over claims** | Separate verified results, observations, assumptions and untested areas. |
+| **Adaptive expertise** | Adjust guidance to the task and the user's level without limiting professional control. |
+| **Governed change** | Use explicit scope, traceability and verification for consequential project changes. |
 
-برای راهنمای نصب و استفاده، فایل [راهنمای فارسی](docs/USER-GUIDE-fa.md) را ببینید.
+## From idea to delivery
 
-## WebCraft Professional
+`DISCOVER` → `RESEARCH` → `DESIGN` → `ARCHITECT` → `BUILD` → `VERIFY`
 
-WebCraft operates as a modular, multidisciplinary web product team. It covers:
+- **Product strategy & UX research** — problem framing, audiences, user needs and critical journeys.
+- **Information architecture** — content models, navigation, task flows and structure.
+- **Creative & visual direction** — art direction, composition, typography, colour and responsive behaviour.
+- **Interaction & design systems** — states, feedback, motion, tokens, components and accessibility.
+- **Web engineering** — frontend architecture, backend/data concerns, integrations and maintainability.
+- **Quality & assurance** — accessibility, performance, security, SEO, functional tests and honest reporting.
 
-- Product strategy, UX research and information architecture
-- Visual design systems, interaction design and motion
-- Frontend/backend architecture and implementation
-- Accessibility and internationalization
-- Persian and right-to-left engineering
-- Performance, security and search optimization
-- Testing, quality assurance and release evidence
+## Quick start
 
-### Design principle
+1. Open the **[`webcraft/` skill source](webcraft/)**.
+2. Start with the skill entry point: **[`webcraft/SKILL.md`](webcraft/SKILL.md)**.
+3. Install the skill using the method supported by your AI assistant.
+4. Give it a concrete task or project brief. For example:
 
-> Function before appearance. No claim without evidence.
+   > Audit this website. Inspect the actual source, identify the most important UX and engineering risks, and propose a scoped change plan before modifying anything.
 
-A visually convincing interface is not considered complete when its controls, data flows, integrations or persistence are not functional and verified.
+Installation conventions differ between assistant platforms; consult the documentation for your environment.
 
-### Package structure
+## Repository map
 
-The repository's `webcraft/` directory contains the browsable source tree; the distributable skill archive contains the same modular package:
+```text
+webcraft/
+├── SKILL.md                 # Skill entry point and routing
+├── core/                    # Core operating principles and protocols
+├── domains/                 # Specialist design and engineering disciplines
+├── archetypes/              # Product-specific guidance
+├── workflows/               # Build, audit/redesign and release workflows
+├── references/              # Standards and ecosystem references
+├── templates/               # Reusable project deliverables
+├── evaluation/              # Quality and release criteria
+└── scripts/                 # Package and project verification tools
 
-- `core/` — operating principles, interaction, truthfulness and governance
-- `domains/` — design, engineering, RTL, accessibility, performance and QA
-- `workflows/` — build, audit/redesign and release procedures
-- `archetypes/` — product-specific patterns
-- `assets/` — starter implementation, design tokens and Persian utilities
-- `scripts/` — structural and static verification tools
-- `templates/` — project and handover documents
-- `references/` — standards, ecosystem and usage guidance
-- `evaluation/` — package and conversation evaluation materials
+assets/                      # Brand and design assets
+docs/                        # Release and usage documentation
+.github/workflows/           # Continuous integration
+```
 
-Browse the [WebCraft source tree](webcraft/) directly in GitHub.
+The downloadable skill package is available as **[`webcraft (1).skill`](webcraft%20%281%29.skill)**. The source directory is also browsable directly in this repository.
 
-### Validation
+## Validation and release honesty
 
-The repository workflow checks the uploaded package archive and runs its structural validator. The validator is heuristic: a clean result is not proof of runtime behaviour, browser compatibility, accessibility conformance or security.
+GitHub Actions checks the distributable package archive and runs its structural validator. The current package inspection reports **0 structural errors and 1 warning** (the core `SKILL.md` exceeds the validator's recommended size).
 
-Current package inspection: **0 structural errors, 1 warning** (the core `SKILL.md` is larger than the recommended size). Behavioural conversation tests are not reported as run.
+These checks are useful safeguards, not a certification. They do **not** establish assistant-runtime behaviour, generated website functionality, browser interactions, accessibility conformance, security, performance or deployment. Behavioural conversation tests have not been reported as run for this release.
 
-## Installation
+See the [3.7.2 release notes](docs/RELEASE-NOTES.md) and [release acceptance criteria](webcraft/evaluation/release-acceptance.md).
 
-1. Download `webcraft (1).skill` from this repository.
-2. Import the `.skill` package into the skill-enabled environment.
-3. Enable WebCraft and start with a concrete task or a project brief.
-4. For a delegated task, say: “خودت تصمیم بگیر و بهترین نسخهٔ قابل اجرا را بساز.”
+## Contribute
 
-See [Installation and usage](docs/USER-GUIDE-fa.md).
+Issues, evaluations, documentation improvements and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Changes to core operating principles, truthfulness or verification rules require particular care.
 
-## Support
+## Author, contact and licence
 
-Questions, bug reports and improvement suggestions:
+Created and maintained by **Alireza Taranejoo** · [GitHub profile](https://github.com/Simwan-ata)
+
+If you need guidance, implementation help, or have questions about using WebCraft, contact the creator:
 
 **[alireza.taranejoo@gmail.com](mailto:alireza.taranejoo@gmail.com)**
 
-## Project
+Released under the [MIT License](LICENSE). Third-party libraries, fonts, assets, examples and trademarks remain subject to their own licences and terms.
 
-- Author: **Alireza Taranejoo**
-- Repository: [Simwan-ata/WebCraft-3](https://github.com/Simwan-ata/WebCraft-3)
-- Version: **3.7.2**
-- License: [MIT](LICENSE)
+---
+
+### If WebCraft is useful to your work
+
+Consider **starring the repository** so you can find it again and help other developers discover it. If you try it, feedback through Issues is valuable: real use cases and reproducible findings help the project improve.
+
+<p align="center">
+  <a href="https://github.com/Simwan-ata/WebCraft-3/stargazers"><strong>Star WebCraft on GitHub</strong></a>
+</p>
