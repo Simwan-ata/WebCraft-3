@@ -85,7 +85,7 @@ docs/                        # Release and usage documentation
 .github/workflows/           # Continuous integration
 ```
 
-The downloadable skill package is available as **[`webcraft (1).skill`](webcraft%20%281%29.skill)**. The source directory is also browsable directly in this repository.
+The downloadable skill package is available as **[`webcraft (1).skill`](webcraft.skill)**. The source directory is also browsable directly in this repository.
 
 ## Validation and release honesty
 
