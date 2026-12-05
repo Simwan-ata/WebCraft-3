@@ -57,7 +57,7 @@ A visually convincing interface is not considered complete when its controls, da
 
 ### Package structure
 
-The distributable skill archive contains the modular source tree:
+The repository's `webcraft/` directory contains the browsable source tree; the distributable skill archive contains the same modular package:
 
 - `core/` — operating principles, interaction, truthfulness and governance
 - `domains/` — design, engineering, RTL, accessibility, performance and QA
@@ -68,6 +68,8 @@ The distributable skill archive contains the modular source tree:
 - `templates/` — project and handover documents
 - `references/` — standards, ecosystem and usage guidance
 - `evaluation/` — package and conversation evaluation materials
+
+Browse the [WebCraft source tree](webcraft/) directly in GitHub.
 
 ### Validation
 
