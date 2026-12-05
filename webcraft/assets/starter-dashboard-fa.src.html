@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>داشبورد کنترل پروژه (نمونهٔ مرجع)</title>
+<style>
+/*@@TOKENS@@*/
+/* ---- starter-specific layout ---- */
+.wrap { max-inline-size: 1180px; margin-inline: auto; padding: var(--s-5); }
+.bar { display:flex; flex-wrap:wrap; gap: var(--s-3); align-items:end; margin-block: var(--s-4); }
+.bar .field { margin: 0; }
+.kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-4); margin-block: var(--s-4); }
+.kpi .label { color: var(--text-muted); font-size: var(--fs-0); }
+.kpi .value { font-size: var(--fs-4); font-weight: 700; }
+.kpi .note { color: var(--text-muted); font-size: var(--fs-0); }
+.charts { display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--s-4); }
+svg.chart { inline-size: 100%; block-size: auto; }
+svg.chart text { font: 12px var(--font-sans); fill: var(--text-muted); letter-spacing: 0; }
+.bar-budget { fill: none; stroke: var(--border-control); stroke-width: 2; }
+.bar-actual { fill: var(--accent); }
+.line-actual { fill:none; stroke: var(--accent); stroke-width: 2.5; }
+.dot-actual { fill: var(--accent); }
+.legend { display:flex; gap: var(--s-4); font-size: var(--fs-0); color: var(--text-muted); }
+.sw { display:inline-block; inline-size: 14px; block-size: 14px; vertical-align: middle; margin-inline-end: 6px; border-radius: 3px; }
+.sw.b { border: 2px solid var(--border-control); } .sw.a { background: var(--accent); }
+.badge { display:inline-block; padding: 2px 10px; border-radius: 999px; border:1px solid var(--border-control); font-size: var(--fs-0); }
+.badge.over { color: var(--danger-700); border-color: var(--danger-700); }
+th button { all: unset; cursor: pointer; font-weight: 700; padding-block: var(--s-1); }
+th button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.status { min-block-size: 1.6em; color: var(--text-muted); }
+.status.err { color: var(--danger-700); }
+.sr-only { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>داشبورد کنترل پروژه</h1>
+    <p class="status" id="asof">دادهٔ نمونه - برای استفادهٔ واقعی، فایل JSON خود را وارد کنید.</p>
+  </header>
+
+  <section aria-labelledby="filters-h">
+    <h2 id="filters-h" class="sr-only">فیلترها و ابزارها</h2>
+    <div class="bar">
+      <div class="field"><label for="f-sector">حوزه</label>
+        <select id="f-sector"><option value="">همه</option></select></div>
+      <div class="field"><label for="f-q">جستجو</label>
+        <input id="f-q" type="search" placeholder="نام پروژه یا حوزه" autocomplete="off"></div>
+      <div class="field"><label for="f-unit">واحد پول</label>
+        <select id="f-unit"><option value="rial">ریال</option><option value="toman">تومان</option></select></div>
+      <button class="btn btn--ghost" id="b-reset" type="button">پاک‌کردن فیلترها</button>
+      <button class="btn" id="b-csv" type="button">خروجی CSV (اکسل)</button>
+      <button class="btn btn--ghost" id="b-json" type="button">خروجی JSON</button>
+      <div class="field"><label for="f-import">ورود JSON</label><input id="f-import" type="file" accept="application/json,.json"></div>
+      <button class="btn btn--ghost" id="b-print" type="button">چاپ</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="kpi-h">
+    <h2 id="kpi-h">شاخص‌های کلیدی</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section aria-labelledby="chart-h">
+    <h2 id="chart-h">نمودارها</h2>
+    <div class="charts">
+      <div class="card"><h3>بودجه و هزینهٔ واقعی به تفکیک حوزه</h3>
+        <div class="legend"><span><i class="sw b"></i>بودجه</span><span><i class="sw a"></i>هزینهٔ واقعی</span></div>
+        <div id="chart-sector"></div></div>
+      <div class="card"><h3>هزینهٔ واقعی بر حسب ماه شروع (جلالی)</h3>
+        <div id="chart-trend"></div></div>
+    </div>
+    <p class="status">جهت محور: دسته‌ها و ماه‌ها از راست به چپ چیده می‌شوند. معادل جدولی همهٔ نمودارها در جدول زیر آمده است.</p>
+  </section>
+
+  <section aria-labelledby="tbl-h">
+    <h2 id="tbl-h">فهرست پروژه‌ها</h2>
+    <div class="table-wrap">
+      <table id="tbl">
+        <thead><tr>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="name">پروژه</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="sector">حوزه</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="start">تاریخ شروع</button></th>
+          <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="budget">بودجه</button></th>
+          <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="actual">هزینهٔ واقعی</button></th>
+          <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="variancePct">انحراف</button></th>
+          <th scope="col">وضعیت</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="card" style="margin-block: var(--s-5)">
+    <summary>یادداشت‌های محاسبه</summary>
+    <ul>
+      <li><b>بودجهٔ کل</b> = مجموع بودجهٔ پروژه‌های فیلترشده. <b>هزینهٔ واقعی</b> = مجموع هزینهٔ واقعی همان پروژه‌ها.</li>
+      <li><b>انحراف</b> = (هزینهٔ واقعی − بودجه) ÷ بودجه. مقدار مثبت یعنی بیش از بودجه.</li>
+      <li>همهٔ مبالغ در دادهٔ ذخیره‌شده <b>ریال</b> هستند؛ تبدیل به تومان (÷۱۰) فقط هنگام نمایش انجام می‌شود.</li>
+      <li>تاریخ‌ها در داده به‌صورت میلادی ISO ذخیره می‌شوند و فقط در نمایش به جلالی تبدیل می‌شوند.</li>
+      <li>CSV با رمزگذاری UTF-8 همراه BOM و اعداد لاتین ساخته می‌شود تا در اکسل درست باز شود.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+/*@@UTILS@@*/
+</script>
+<script>
+(function () {
+  "use strict";
+  var U = window.PersianUtils;
+  var SAMPLE = {
+    app: "webcraft-starter-dashboard", schemaVersion: 1, asOf: "2026-11-30",
+    rows: [
+      { id: "P01", name: "توسعه میدان الف", sector: "نفت و گاز", start: "2025-03-25", budget: 9000000000000, actual: 9450000000000 },
+      { id: "P02", name: "خط لولهٔ ب", sector: "نفت و گاز", start: "2025-06-10", budget: 4200000000000, actual: 3900000000000 },
+      { id: "P03", name: "واحد الفین ج", sector: "پتروشیمی", start: "2025-04-20", budget: 15000000000000, actual: 16200000000000 },
+      { id: "P04", name: "بهینه‌سازی خوراک د", sector: "پتروشیمی", start: "2025-09-05", budget: 2500000000000, actual: 2300000000000 },
+      { id: "P05", name: "خط تولید جدید سیمان ه", sector: "سیمان", start: "2025-05-15", budget: 6100000000000, actual: 6100000000000 },
+      { id: "P06", name: "بازیافت حرارتی و", sector: "سیمان", start: "2025-10-01", budget: 1800000000000, actual: 1950000000000 },
+      { id: "P07", name: "توربین گازی ز", sector: "نیروگاه", start: "2025-03-30", budget: 12000000000000, actual: 11400000000000 },
+      { id: "P08", name: "سیکل ترکیبی ح", sector: "نیروگاه", start: "2025-07-22", budget: 8800000000000, actual: 9900000000000 },
+      { id: "P09", name: "اکتشاف معدن ط", sector: "معدن", start: "2025-04-05", budget: 3000000000000, actual: 2700000000000 },
+      { id: "P10", name: "کارخانهٔ فرآوری ی", sector: "معدن", start: "2025-08-18", budget: 5200000000000, actual: 5350000000000 },
+      { id: "P11", name: "ناوگان ریلی ک", sector: "حمل‌ونقل", start: "2025-05-28", budget: 7000000000000, actual: 7000000000000 },
+      { id: "P12", name: "ترمینال بار ل", sector: "حمل‌ونقل", start: "2025-11-12", budget: 2000000000000, actual: 2100000000000 }
+    ]
+  };
+  var state = { doc: SAMPLE, sector: "", q: "", unit: "rial", sortKey: "start", sortDir: 1 };
+  var $ = function (id) { return document.getElementById(id); };
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  /* ---------- domain logic (pure; no DOM) ---------- */
+  function enrich(r) {
+    var v = r.actual - r.budget;
+    return Object.assign({}, r, { variance: v, variancePct: r.budget ? v / r.budget : 0 });
+  }
+  function derive(doc, sector, q) {
+    return doc.rows.map(enrich).filter(function (r) {
+      return (!sector || r.sector === sector) && (!q || U.matches(r.name + " " + r.sector, q));
+    });
+  }
+  function kpis(rows) {
+    var b = 0, a = 0, over = 0;
+    rows.forEach(function (r) { b += r.budget; a += r.actual; if (r.actual > r.budget) over++; });
+    return { count: rows.length, budget: b, actual: a, variance: a - b, variancePct: b ? (a - b) / b : 0, over: over };
+  }
+  function bySector(rows) {
+    var m = {}; rows.forEach(function (r) { var s = m[r.sector] || (m[r.sector] = { sector: r.sector, budget: 0, actual: 0 }); s.budget += r.budget; s.actual += r.actual; });
+    return Object.keys(m).map(function (k) { return m[k]; });
+  }
+  function byJalaliMonth(rows) {
+    var m = {};
+    rows.forEach(function (r) {
+      var p = r.start.split("-").map(Number), j = U.toJalali(p[0], p[1], p[2]), k = j.jy * 100 + j.jm;
+      var e = m[k] || (m[k] = { key: k, label: U.MONTHS[j.jm - 1], actual: 0 }); e.actual += r.actual;
+    });
+    return Object.keys(m).map(Number).sort(function (x, y) { return x - y; }).map(function (k) { return m[k]; });
+  }
+  function validateDoc(d) {
+    var errs = [];
+    if (!d || typeof d !== "object") return ["فایل JSON معتبر نیست."];
+    if (d.app !== SAMPLE.app) errs.push("فیلد app باید «" + SAMPLE.app + "» باشد.");
+    if (d.schemaVersion !== 1) errs.push("نسخهٔ طرح (schemaVersion) پشتیبانی نمی‌شود: " + d.schemaVersion);
+    if (!Array.isArray(d.rows)) { errs.push("فیلد rows باید آرایه باشد."); return errs; }
+    var ids = {};
+    d.rows.forEach(function (r, i) {
+      var n = i + 1;
+      if (!r || typeof r.name !== "string" || !r.name.trim()) errs.push("ردیف " + n + ": نام خالی است.");
+      if (!r || typeof r.sector !== "string" || !r.sector.trim()) errs.push("ردیف " + n + ": حوزه خالی است.");
+      if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.start || "") || isNaN(Date.parse(r.start))) errs.push("ردیف " + n + ": تاریخ شروع باید ISO (YYYY-MM-DD) باشد.");
+      if (!r || !Number.isFinite(r.budget) || r.budget < 0) errs.push("ردیف " + n + ": بودجه باید عدد نامنفی (ریال) باشد.");
+      if (!r || !Number.isFinite(r.actual) || r.actual < 0) errs.push("ردیف " + n + ": هزینهٔ واقعی باید عدد نامنفی (ریال) باشد.");
+      if (r && r.id) { if (ids[r.id]) errs.push("ردیف " + n + ": شناسهٔ تکراری " + r.id); ids[r.id] = 1; }
+    });
+    return errs;
+  }
+
+  /* ---------- helpers ---------- */
+  function money(rial) { return state.unit === "toman" ? rial / 10 : rial; }
+  function unitLabel() { return state.unit === "toman" ? "تومان" : "ریال"; }
+  function pct(x) { return U.formatNumber(x, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }); }
+  function el(tag, attrs, text) { var e = document.createElement(tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function svg(tag, attrs, text) { var e = document.createElementNS(SVGNS, tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function setStatus(msg, isErr) { var s = $("status"); s.textContent = msg; s.className = "status" + (isErr ? " err" : ""); }
+
+  /* ---------- views ---------- */
+  function renderKPIs(k) {
+    var box = $("kpis"); box.textContent = "";
+    var items = [
+      ["تعداد پروژه", U.formatNumber(k.count), "پروژه‌های فیلترشده"],
+      ["بودجهٔ کل", U.formatCompact(money(k.budget)) + " " + unitLabel(), "مجموع بودجه"],
+      ["هزینهٔ واقعی", U.formatCompact(money(k.actual)) + " " + unitLabel(), "مجموع هزینهٔ واقعی"],
+      ["انحراف از بودجه", pct(k.variancePct), k.variance > 0 ? "▲ بیش از بودجه" : k.variance < 0 ? "▼ کمتر از بودجه" : "برابر بودجه"],
+      ["پروژه‌های بیش از بودجه", U.formatNumber(k.over), "از " + U.formatNumber(k.count) + " پروژه"]
+    ];
+    items.forEach(function (it) {
+      var c = el("div", { "class": "card kpi" });
+      c.appendChild(el("div", { "class": "label" }, it[0])); c.appendChild(el("div", { "class": "value num" }, it[1])); c.appendChild(el("div", { "class": "note" }, it[2]));
+      box.appendChild(c);
+    });
+  }
+  function renderTable(rows) {
+    var tb = $("tbody"); tb.textContent = "";
+    var key = state.sortKey, dir = state.sortDir;
+    rows = rows.slice().sort(function (a, b) {
+      var x = a[key], y = b[key];
+      return (typeof x === "number" ? x - y : U.compareFa(x, y)) * dir;
+    });
+    if (!rows.length) { var tr = el("tr"); var td = el("td", { colspan: 7 }, "موردی با این فیلترها یافت نشد."); tr.appendChild(td); tb.appendChild(tr); }
+    rows.forEach(function (r) {
+      var tr = el("tr"), p = r.start.split("-").map(Number);
+      var jd = U.formatJalali(U.toJalali(p[0], p[1], p[2]));
+      tr.appendChild(el("td", null, r.name)); tr.appendChild(el("td", null, r.sector));
+      tr.appendChild(el("td", { "class": "num", "data-iso": r.start }, U.toPersianDigits(jd)));
+      tr.appendChild(el("td", { "class": "num" }, U.formatNumber(money(r.budget))));
+      tr.appendChild(el("td", { "class": "num" }, U.formatNumber(money(r.actual))));
+      tr.appendChild(el("td", { "class": "num" }, pct(r.variancePct)));
+      var st = el("td"); st.appendChild(el("span", { "class": "badge" + (r.variance > 0 ? " over" : "") }, r.variance > 0 ? "▲ بیش از بودجه" : r.variance < 0 ? "▼ کمتر از بودجه" : "= مطابق بودجه")); tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    document.querySelectorAll("#tbl th").forEach(function (th) {
+      var b = th.querySelector("button"); th.setAttribute("aria-sort", b && b.dataset.sort === key ? (dir === 1 ? "ascending" : "descending") : "none");
+    });
+  }
+  function chartFrame(w, h, label) {
+    var s = svg("svg", { "class": "chart", viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": label });
+    return s;
+  }
+  function renderSectorChart(groups) {
+    var box = $("chart-sector"); box.textContent = "";
+    if (!groups.length) { box.appendChild(el("p", { "class": "status" }, "داده‌ای برای نمودار نیست.")); return; }
+    var W = 640, H = 280, mt = 16, mb = 56, ml = 12, mr = 12, ph = H - mt - mb, pw = W - ml - mr;
+    var max = Math.max.apply(null, groups.map(function (g) { return Math.max(g.budget, g.actual); })) || 1;
+    var label = "نمودار میله‌ای بودجه و هزینهٔ واقعی: " + groups.map(function (g) { return g.sector + " بودجه " + U.formatCompact(money(g.budget)) + " هزینه " + U.formatCompact(money(g.actual)); }).join("؛ ");
+    var s = chartFrame(W, H, label), step = pw / groups.length, bw = Math.min(34, step / 3);
+    s.appendChild(svg("line", { x1: ml, x2: W - mr, y1: mt + ph, y2: mt + ph, stroke: "currentColor", "stroke-opacity": ".4" }));
+    groups.forEach(function (g, i) {
+      var cx = W - mr - step * (i + 0.5);                       /* first category on the right (RTL) */
+      var hb = g.budget / max * ph, ha = g.actual / max * ph;
+      s.appendChild(svg("rect", { "class": "bar-budget", x: cx - bw - 2, y: mt + ph - hb, width: bw, height: hb }));
+      s.appendChild(svg("rect", { "class": "bar-actual", x: cx + 2, y: mt + ph - ha, width: bw, height: ha }));
+      s.appendChild(svg("text", { x: cx, y: H - mb + 20, "text-anchor": "middle" }, g.sector));
+      s.appendChild(svg("text", { x: cx, y: H - mb + 38, "text-anchor": "middle" }, U.formatCompact(money(g.actual), 1)));
+    });
+    box.appendChild(s);
+  }
+  function renderTrendChart(pts) {
+    var box = $("chart-trend"); box.textContent = "";
+    if (!pts.length) { box.appendChild(el("p", { "class": "status" }, "داده‌ای برای نمودار نیست.")); return; }
+    var W = 640, H = 280, mt = 20, mb = 56, ml = 16, mr = 16, ph = H - mt - mb, pw = W - ml - mr;
+    var max = Math.max.apply(null, pts.map(function (p) { return p.actual; })) || 1;
+    var label = "نمودار خطی هزینهٔ واقعی بر حسب ماه شروع: " + pts.map(function (p) { return p.label + " " + U.formatCompact(money(p.actual)); }).join("؛ ");
+    var s = chartFrame(W, H, label), n = pts.length, step = n > 1 ? pw / (n - 1) : 0, d = "";
+    s.appendChild(svg("line", { x1: ml, x2: W - mr, y1: mt + ph, y2: mt + ph, stroke: "currentColor", "stroke-opacity": ".4" }));
+    pts.forEach(function (p, i) {
+      var x = n > 1 ? W - mr - step * i : W / 2, y = mt + ph - p.actual / max * ph;   /* earliest month on the right */
+      d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+      p._x = x; p._y = y;
+    });
+    s.appendChild(svg("path", { "class": "line-actual", d: d.trim() }));
+    pts.forEach(function (p) {
+      s.appendChild(svg("circle", { "class": "dot-actual", cx: p._x, cy: p._y, r: 4 }));
+      s.appendChild(svg("text", { x: p._x, y: H - mb + 20, "text-anchor": "middle" }, p.label));
+      s.appendChild(svg("text", { x: p._x, y: p._y - 10, "text-anchor": "middle" }, U.formatCompact(money(p.actual), 1)));
+    });
+    box.appendChild(s);
+  }
+  function render() {
+    var rows = derive(state.doc, state.sector, state.q);
+    renderKPIs(kpis(rows)); renderTable(rows); renderSectorChart(bySector(rows)); renderTrendChart(byJalaliMonth(rows));
+  }
+  function fillSectors() {
+    var sel = $("f-sector"), cur = state.sector, seen = {};
+    sel.textContent = ""; sel.appendChild(el("option", { value: "" }, "همه"));
+    state.doc.rows.forEach(function (r) { if (!seen[r.sector]) { seen[r.sector] = 1; sel.appendChild(el("option", { value: r.sector }, r.sector)); } });
+    sel.value = seen[cur] ? cur : ""; state.sector = sel.value;
+  }
+
+  /* ---------- export / import ---------- */
+  function download(name, mime, text) {
+    var blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function exportCSV() {
+    var rows = derive(state.doc, state.sector, state.q);
+    var head = ["id", "نام پروژه", "حوزه", "تاریخ شروع (جلالی)", "تاریخ شروع (ISO)", "بودجه (ریال)", "هزینه واقعی (ریال)", "انحراف (نسبت)"];
+    var data = rows.map(function (r) {
+      var p = r.start.split("-").map(Number);
+      return [r.id || "", r.name, r.sector, U.formatJalali(U.toJalali(p[0], p[1], p[2])), r.start, r.budget, r.actual, Number(r.variancePct.toFixed(6))];
+    });
+    download("projects.csv", "text/csv;charset=utf-8", U.toCSV([head].concat(data)));
+    setStatus("فایل CSV با " + U.formatNumber(rows.length) + " ردیف ساخته شد (مبالغ ریال، اعداد لاتین).");
+  }
+  function exportJSON() { download("projects.json", "application/json", JSON.stringify(state.doc, null, 1)); setStatus("فایل JSON ساخته شد."); }
+  function importFile(file) {
+    var fr = new FileReader();
+    fr.onerror = function () { setStatus("خواندن فایل ناموفق بود.", true); };
+    fr.onload = function () {
+      var doc; try { doc = JSON.parse(String(fr.result).replace(/^\uFEFF/, "")); } catch (e) { setStatus("JSON نامعتبر: " + e.message, true); return; }
+      var errs = validateDoc(doc);
+      if (errs.length) { setStatus("ورود انجام نشد. " + errs.slice(0, 5).join(" | ") + (errs.length > 5 ? " ... (" + U.formatNumber(errs.length) + " خطا)" : ""), true); return; }
+      state.doc = doc; fillSectors(); $("asof").textContent = "دادهٔ واردشده" + (doc.asOf ? " - تا تاریخ " + doc.asOf : "");
+      render(); setStatus(U.formatNumber(doc.rows.length) + " ردیف وارد شد.");
+    };
+    fr.readAsText(file, "utf-8");
+  }
+
+  /* ---------- events ---------- */
+  $("f-sector").addEventListener("change", function (e) { state.sector = e.target.value; render(); });
+  $("f-q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+  $("f-unit").addEventListener("change", function (e) { state.unit = e.target.value; render(); });
+  $("b-reset").addEventListener("click", function () { state.sector = ""; state.q = ""; $("f-sector").value = ""; $("f-q").value = ""; render(); setStatus("فیلترها پاک شد."); });
+  $("b-csv").addEventListener("click", exportCSV);
+  $("b-json").addEventListener("click", exportJSON);
+  $("b-print").addEventListener("click", function () { window.print(); });
+  $("f-import").addEventListener("change", function (e) { if (e.target.files[0]) importFile(e.target.files[0]); });
+  document.querySelectorAll("#tbl th button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.dataset.sort; if (state.sortKey === k) state.sortDir = -state.sortDir; else { state.sortKey = k; state.sortDir = 1; }
+      render();
+    });
+  });
+
+  fillSectors(); render();
+  window.__starter = { derive: derive, kpis: kpis, bySector: bySector, byJalaliMonth: byJalaliMonth, validateDoc: validateDoc, state: state };  /* test hook */
+})();
+</script>
+</body>
+</html>

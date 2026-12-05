@@ -1,0 +1,86 @@
+/* tokens-rtl-starter.css — minimal, RTL-first design-token starter (adapt names/values to the project's art direction).
+ * Rules baked in: logical properties only; no letter-spacing on text; semantic tokens over raw values; light + dark;
+ * reduced motion; visible focus; 44px touch targets; tabular numerals for data. Contrast pairs below were checked with
+ * scripts/contrast_check.py — re-check after changing any colour. Self-host the font (see domains/delivery-offline.md).
+ */
+@font-face { /* replace with your self-hosted, subset WOFF2 */
+  font-family: "AppFont"; src: local("Vazirmatn"), url("./fonts/app-font.woff2") format("woff2");
+  font-display: swap; unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF, U+0020-007E, U+060C, U+061B, U+061F;
+}
+
+:root {
+  color-scheme: light dark;
+  /* primitives */
+  --ink-900:#14181f; --ink-700:#3b4351; --ink-500:#5b6577; --paper-0:#ffffff; --paper-50:#f6f7f9; --paper-100:#eceef2;
+  --brand-600:#1f5fbf; --brand-700:#184a95; --ok-700:#1b6b3a; --warn-700:#8a5a00; --danger-700:#b3261e;
+  /* semantic */
+  --text: var(--ink-900); --text-muted: var(--ink-500); --surface: var(--paper-0); --surface-raised: var(--paper-50);
+  --border: #cfd4dc;           /* decorative dividers only */
+  --border-control: #6b7482;   /* input/control boundaries: needs >= 3:1 (WCAG 1.4.11) */ --accent: var(--brand-600); --accent-strong: var(--brand-700); --on-accent:#ffffff;
+  --focus-ring: #0b57d0;
+  /* type: Persian reads small, so body is 16-17px with generous leading */
+  --font-sans: "AppFont", "Vazirmatn", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-0:.875rem; --fs-1:1rem; --fs-2:1.0625rem; --fs-3:1.25rem; --fs-4:1.5rem; --fs-5:2rem;
+  --lh-body:1.9; --lh-head:1.5;
+  /* space, radius, motion */
+  --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem; --s-5:1.5rem; --s-6:2rem; --s-8:3rem;
+  --r-1:6px; --r-2:10px; --shadow-1:0 1px 2px rgba(20,24,31,.12);
+  --dur-1:120ms; --dur-2:220ms; --ease:cubic-bezier(.2,.0,.0,1);
+  --dir: 1;                                   /* 1 in LTR, -1 in RTL: use for translateX(calc(Npx * var(--dir))) */
+  --tap: 44px;
+}
+:root:dir(rtl) { --dir: -1; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --text:#e8ebf0; --text-muted:#a7b0bf; --surface:#12151b; --surface-raised:#1a1f27; --border:#343b47; --border-control:#8a94a6;
+          --accent:#7fb0ff; --accent-strong:#a9c8ff; --on-accent:#0b1220; --focus-ring:#9cc0ff; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin:0; font: var(--fs-1)/var(--lh-body) var(--font-sans); color: var(--text); background: var(--surface);
+       letter-spacing: 0; text-align: start; }
+h1,h2,h3,h4 { line-height: var(--lh-head); letter-spacing: 0; margin-block: var(--s-5) var(--s-3); }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+a { color: var(--accent-strong); text-underline-offset: .2em; }
+
+/* LTR islands inside RTL text */
+.ltr, [dir="ltr"], input[type="email"], input[type="url"], input[type="tel"], code, kbd {
+  direction: ltr; unicode-bidi: isolate; }
+input[type="email"], input[type="url"], input[type="tel"] { text-align: end; }   /* sits on the reading edge in RTL */
+bdi, [dir="auto"] { unicode-bidi: isolate; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Components: logical properties only */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap: var(--s-2); min-block-size: var(--tap);
+       padding-inline: var(--s-4); border:1px solid transparent; border-radius: var(--r-1); background: var(--accent);
+       color: var(--on-accent); font: inherit; cursor: pointer; transition: background var(--dur-1) var(--ease); }
+.btn:hover { background: var(--accent-strong); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity:.55; cursor:not-allowed; }
+.btn--ghost { background: transparent; color: var(--accent-strong); border-color: var(--border-control); }
+.field { display:grid; gap: var(--s-2); margin-block-end: var(--s-4); }
+.field label { font-weight: 600; }
+.field input, .field select, .field textarea { min-block-size: var(--tap); padding-inline: var(--s-3); padding-block: var(--s-2);
+       border:1px solid var(--border-control); border-radius: var(--r-1); background: var(--surface); color: var(--text); font: inherit; }
+.field [aria-invalid="true"] { border-color: var(--danger-700); }
+.field .hint, .field .error { font-size: var(--fs-0); }
+.field .error { color: var(--danger-700); }
+.card { background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); }
+.table-wrap { overflow-x:auto; }
+table { border-collapse: collapse; inline-size: 100%; }
+th, td { padding: var(--s-3) var(--s-4); border-block-end:1px solid var(--border); text-align: start; }
+td.num, th.num { text-align: end; }
+th[scope="col"] { position: sticky; inset-block-start: 0; background: var(--surface-raised); }
+.icon-dir { }                                          /* directional icons (arrows, chevrons) get this class */
+:dir(rtl) .icon-dir { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important;
+                           transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+@media print {
+  :root { color-scheme: light; } body { background:#fff; color:#000; font-size: 11pt; }
+  .no-print { display:none !important; } table, .card { break-inside: avoid; }
+  @page { margin: 14mm; }
+}
