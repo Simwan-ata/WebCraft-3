@@ -7,6 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: webcraft-validation-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -72,5 +76,6 @@ jobs:
           git add webcraft/
           if ! git diff --cached --quiet; then
             git commit -m "Sync browsable WebCraft 3.7.2 source from skill package"
+            git pull --rebase origin main
             git push
           fi
