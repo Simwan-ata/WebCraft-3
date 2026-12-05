@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">WebCraft Professional 3.7.2</title><desc id="desc">A modular web product design and engineering skill.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1518"/><stop offset=".58" stop-color="#14282a"/><stop offset="1" stop-color="#10201f"/></linearGradient>
+<linearGradient id="accent"><stop stop-color="#5ee0b6"/><stop offset="1" stop-color="#93f0cf"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#39b998" stop-opacity=".28"/><stop offset="1" stop-color="#39b998" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#a9d8c8" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="1600" height="520" rx="28" fill="url(#bg)"/><rect width="1600" height="520" rx="28" fill="url(#grid)"/><circle cx="1280" cy="170" r="430" fill="url(#glow)"/>
+<g fill="none" stroke="#73d9b8" stroke-opacity=".25"><path d="M1080 80h310v310h-310z"/><path d="M1140 140h310v310h-310z"/><path d="M1200 200h310v220h-310z"/><path d="M1110 110l250 250M1360 110l-250 250" stroke-opacity=".18"/></g>
+<g transform="translate(1280 260)"><rect x="-112" y="-112" width="224" height="224" rx="44" fill="#163b36" stroke="#64d8b1" stroke-opacity=".8" stroke-width="2"/><path d="M-65 -42h130M-65 0h84M-65 42h112" stroke="url(#accent)" stroke-width="13" stroke-linecap="round"/><circle cx="66" cy="-42" r="8" fill="#e1fff3"/><circle cx="24" cy="0" r="8" fill="#e1fff3"/><circle cx="52" cy="42" r="8" fill="#e1fff3"/></g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif"><text x="112" y="185" fill="#f3faf7" font-size="76" font-weight="750" letter-spacing="-2">WebCraft</text><text x="116" y="242" fill="#9fe8cf" font-size="28" font-weight="600" letter-spacing="5">PROFESSIONAL</text><rect x="114" y="282" width="170" height="4" rx="2" fill="url(#accent)"/><text x="114" y="342" fill="#d2e6df" font-size="25">Multidisciplinary Web Product Design &amp; Engineering</text><text x="114" y="405" fill="#8ca9a0" font-size="20">Architecture · UX/UI · Engineering · RTL · Security · QA</text><rect x="1325" y="52" width="170" height="48" rx="24" fill="#1e5147" stroke="#64d8b1" stroke-opacity=".65"/><text x="1410" y="83" fill="#dffff3" font-size="19" font-weight="700" text-anchor="middle">VERSION 3.7.2</text></g>
+</svg>
