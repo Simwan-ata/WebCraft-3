@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package-validation:
@@ -45,3 +45,32 @@ jobs:
 
       - name: Run structural package validator
         run: python .validation/webcraft/scripts/package_check.py .validation/webcraft
+
+      - name: Sync browsable source tree
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          archive_path = Path("webcraft (1).skill")
+          root = Path.cwd().resolve()
+          with ZipFile(archive_path) as archive:
+              for item in archive.infolist():
+                  member = PurePosixPath(item.filename)
+                  if member.is_absolute() or ".." in member.parts or not member.parts or member.parts[0] != "webcraft":
+                      raise SystemExit(f"Unsafe or unexpected archive path: {item.filename}")
+                  target = (root / Path(*member.parts)).resolve()
+                  target.relative_to(root)
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(archive.read(item))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add webcraft/
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync browsable WebCraft 3.7.2 source from skill package"
+            git push
+          fi
